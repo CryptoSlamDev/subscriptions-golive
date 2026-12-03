@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Animoca Subscriptions Go-Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; an owner switch and per-person summary up top, then phases top to bottom as the launch sequence, each step a checkable row with owner and ticket chips. */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --fg: #1d2420;
+  --muted: #5d6a63;
+  --line: #dde2de;
+  --accent: #1f6f5c;
+  --accent-soft: #e2f0eb;
+  --on-accent: #ffffff;
+  --warn: #9a5b00;
+  --warn-soft: #fbefdc;
+  --crit: #a3302a;
+  --crit-soft: #f8e3e1;
+  --ok: #2d6b2f;
+  --ok-soft: #e4f1e1;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --surface: #1b211e; --fg: #e3e9e5; --muted: #9aa8a0; --line: #2c3530;
+    --accent: #6cc4a8; --accent-soft: #1d3a31; --on-accent: #10201a; --warn: #e3ad5c; --warn-soft: #3a2c15;
+    --crit: #ee8c84; --crit-soft: #40211f; --ok: #8fcf89; --ok-soft: #1f3420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --surface: #1b211e; --fg: #e3e9e5; --muted: #9aa8a0; --line: #2c3530;
+  --accent: #6cc4a8; --accent-soft: #1d3a31; --on-accent: #10201a; --warn: #e3ad5c; --warn-soft: #3a2c15;
+  --crit: #ee8c84; --crit-soft: #40211f; --ok: #8fcf89; --ok-soft: #1f3420; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; font-weight: 600; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 68ch; margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.fact b { font: 600 20px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.fact span { color: var(--muted); font-size: 13px; }
+.fact.crit b { color: var(--crit); }
+.fact.ok b { color: var(--ok); }
+.progress { display: flex; align-items: center; gap: 10px; font: 500 13px var(--mono); color: var(--muted); }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+/* Owner switch */
+.who { display: grid; gap: 12px; }
+.who-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.who-head h2 { font-size: 18px; margin: 0; font-weight: 600; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button {
+  font: 500 13px/1 var(--sans); color: var(--fg); background: transparent; border: 0; border-left: 1px solid var(--line);
+  padding: 9px 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+}
+.seg button:first-child { border-left: 0; }
+.seg button .n { font: 500 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button[aria-pressed="true"] .n { color: var(--on-accent); opacity: .8; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.person { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.person.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.person-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.person-top strong { font-size: 16px; font-weight: 600; }
+.person-top span { font: 500 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.person .role { margin: 0; color: var(--muted); font-size: 13px; }
+.person ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.person li { font-size: 13.5px; line-height: 1.4; display: grid; grid-template-columns: 14px 1fr; gap: 6px; }
+.person li::before { content: ""; width: 8px; height: 8px; margin-top: 5px; border-radius: 2px; border: 1.5px solid var(--muted); }
+.person li.done { color: var(--muted); text-decoration: line-through; }
+.person li.done::before { background: var(--accent); border-color: var(--accent); }
+.person li.gate:not(.done)::before { border-color: var(--crit); }
+.legend { margin: 0; color: var(--muted); font-size: 13px; }
+
+section { display: grid; gap: 10px; }
+section > h3 { font-size: 17px; margin: 0; font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+section > h3 small { font: 400 13px var(--mono); color: var(--muted); }
+section > p.note { margin: 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+ol.steps li { background: var(--surface); display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 12px 14px; }
+ol.steps li.done .body > strong { text-decoration: line-through; color: var(--muted); }
+input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.body { display: grid; gap: 4px; min-width: 0; }
+.body > strong { font-weight: 600; }
+.body p { margin: 0; color: var(--muted); font-size: 14px; }
+.body code { font: 13px var(--mono); background: var(--accent-soft); color: var(--fg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.chip { font: 500 12px/1 var(--mono); padding: 4px 7px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip.owner { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.chip.gate { background: var(--crit-soft); border-color: transparent; color: var(--crit); }
+.chip.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.chip.ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+a.chip { text-decoration: none; color: var(--accent); border-color: var(--accent-soft); }
+a.chip:hover, a.chip:focus-visible { background: var(--accent-soft); outline: none; }
+ul.risks { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+ul.risks li { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 6px; padding: 10px 14px; display: grid; gap: 3px; }
+ul.risks li.crit { border-left-color: var(--crit); }
+ul.risks li strong { font-weight: 600; }
+ul.risks li p { margin: 0; color: var(--muted); font-size: 14px; }
+.part { display: grid; gap: 22px; }
+.part-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+.part-head h2 { font-size: 22px; margin: 0; font-weight: 600; }
+.part-head span { font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.part > p.note { margin: -10px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+
+.map-scroll { overflow-x: auto; }
+.map { display: grid; grid-template-columns: minmax(84px, max-content) repeat(var(--cols), minmax(44px, 1fr)); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-width: 520px; }
+.map > div { padding: 8px 6px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; min-width: 0; }
+.map > .mh { border-top: 0; font: 500 11.5px/1.25 var(--sans); color: var(--muted); align-items: flex-end; }
+.map > .mp { border-top: 0; grid-column: span var(--span); font: 600 12px/1 var(--sans); color: var(--accent); padding-bottom: 2px; }
+.map > .ml { border-left: 0; font-weight: 600; font-size: 13.5px; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.map > .ml small { font: 500 11.5px var(--mono); color: var(--muted); }
+.map > .split { border-left: 2px solid var(--accent); }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); background: transparent; padding: 0; cursor: pointer; display: inline-block; }
+.dot.gate { border-color: var(--crit); }
+.dot.done { background: var(--accent); border-color: var(--accent); }
+.dot:hover, .dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.legend .k { display: inline-flex; gap: 6px; align-items: center; }
+.legend .dot { cursor: default; width: 12px; height: 12px; }
+.av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 600 11px/1 var(--sans); color: #fff; flex: none; }
+.av-brian { background: #1f6f5c; } .av-katherine { background: #7a4fb3; } .av-randy { background: #b0661a; } .av-artem { background: #2f63b8; }
+ol.steps li { align-items: start; }
+.body { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+.body > .chips { margin: 0; justify-content: flex-end; align-items: center; }
+.body > details { grid-column: 1 / -1; }
+details.more summary { cursor: pointer; color: var(--accent); font-size: 13px; width: max-content; list-style: none; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before { content: "+ "; }
+details.more[open] summary::before { content: "– "; }
+details.more[open] > :not(summary) { margin-top: 6px; }
+details.more p, details.more ol { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+ul.risks li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+ul.risks li > .chips { margin: 0; justify-content: flex-end; }
+ul.risks li > details { grid-column: 1 / -1; }
+@media (max-width: 600px) { .body, ul.risks li { grid-template-columns: minmax(0, 1fr); } .body > .chips, ul.risks li > .chips { justify-content: flex-start; } }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Animoca subscriptions go-live checklist</h1>
+    <p class="lede">Every Animoca user moves onto a plan with an overdraft, launch credits stop (except cadet), and Animoca tops Minds up from its own species banks. Separately, each species can be switched to cognition wallets. Re-checked against prod, Jira and Stripe on Dec 2.</p>
+    <div class="progress"><span id="count">0 / 0 done</span><div class="bar"><i id="fill"></i></div></div>
+  </header>
+
+  <div class="who" aria-label="Who's responsible">
+    <div class="who-head">
+      <h2>Who's responsible</h2>
+      <div class="seg" role="group" aria-label="Show steps for">
+        <button type="button" id="f-all" data-filter="all" aria-pressed="true">Everyone <span class="n" data-count="all"></span></button>
+        <button type="button" id="f-brian" data-filter="brian" aria-pressed="false">Brian <span class="n" data-count="brian"></span></button>
+        <button type="button" id="f-katherine" data-filter="katherine" aria-pressed="false">Katherine <span class="n" data-count="katherine"></span></button>
+        <button type="button" id="f-randy" data-filter="randy" aria-pressed="false">Randy <span class="n" data-count="randy"></span></button>
+        <button type="button" id="f-artem" data-filter="artem" aria-pressed="false">Artem <span class="n" data-count="artem"></span></button>
+      </div>
+    </div>
+    <div class="map-scroll"><div class="map" id="map" role="table" aria-label="Steps by person and phase"></div></div>
+    <p class="legend"><span class="k"><i class="dot"></i> open</span><span class="k"><i class="dot gate"></i> gates the test or launch</span><span class="k"><i class="dot done"></i> done</span><span class="k">Click a dot to jump to its step.</span></p>
+  </div>
+
+  <div class="part" id="pre-golive" data-part="pre">
+    <div class="part-head"><h2>Before go-live</h2><span data-part-count="pre"></span></div>
+    <p class="note">Ours: Artem's two CSE-1561 fixes, for the wallet.</p>
+
+    <section data-short="Animoca setup">
+    <h3>Animoca sets up <small>Katherine, through the Studio or the API</small></h3>
+    <ol class="steps">
+      <li data-owners="katherine" data-gate="1"><input type="checkbox" id="a-plans2"><div class="body"><strong>Put every user on a plan</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1507" target="_blank" rel="noopener">CSE-1507</a><span class="chip gate">must finish before launch day</span></div><details class="more"><summary>More</summary><p>Few users are on a plan yet (Dec 2). Users left off a plan don't get its overdraft or free awakening. Confirm their credit readiness before turning launch credits off. Free awakening has been on for some plans since Nov 11: turn it on for nothing wider until the daily audits (CSE-1544) are clean.</p></details></div></li>
+      <li data-owners="katherine" data-gate="1"><input type="checkbox" id="a-overdraft"><div class="body"><strong>Set an overdraft on every plan</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1514" target="_blank" rel="noopener">CSE-1514</a><span class="chip gate">gates the test</span><span class="chip ok">6 of 7 set</span></div><details class="more"><summary>More</summary><p>Done on six plans on Nov 20: 100 credits each on free, internal, plus, pro, ultra and vip. student has none, and nobody is on it. Without enough credit or overdraft, a scheduled cycle may have to wait for a top-up.</p></details></div></li>
+      <li data-owners="katherine"><input type="checkbox" id="a-stripe-subs"><div class="body"><strong>Move existing per-Mind Stripe subscriptions onto plans</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span><span class="chip warn">before launch day</span></div><details class="more"><summary>More</summary><p>Some monthly subscriptions, each tied to one Mind, are still active on the old Stripe account. Each paid renewal credits its Mind until the subscription is cancelled, so anyone also put on a plan pays twice.</p><p>For each customer:</p><ol><li>Put them on a plan: <code>POST v1/ui/humans/{humanId}</code> with <code>{"accountType": "plus"}</code>.</li><li>If they keep paying, bill them on Animoca's own Stripe, not <code>POST v1/ui/humans/{humanId}/subscribe</code>, which bills through the Connect account they're leaving. Top up their Minds with <code>POST v1/ui/minds/{mindId}/credits</code>.</li><li>Cancel the old per-Mind subscription at the end of its billing period. Animoca's Express dashboard can't cancel it, so it goes through Ethoswarm.</li></ol></details></div></li>
+      <li data-owners="katherine"><input type="checkbox" id="a-zcm"><div class="body"><strong>Out-of-credit message per plan</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1508" target="_blank" rel="noopener">CSE-1508</a><span class="chip warn">none set</span></div><details class="more"><summary>More</summary><p>What a Mind tells people when it can't think. It's Animoca's own wording, in plain text with no link. No plan or species has one yet (Dec 2).</p></details></div></li>
+    </ol>
+  </section>
+
+  <section data-short="Test">
+    <h3>Test <small>before picking the day</small></h3>
+    <ol class="steps">
+      <li data-owners="katherine"><input type="checkbox" id="t-below2"><div class="body"><strong>Your own users on a plan: scheduled cycles keep running below zero and resume after a top-up</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span></div><details class="more"><summary>More</summary><p>Use established test Minds, not newly awakened ones, with low or negative balances. It can run before launch day. Watch scheduled cycles, and allow for pending top-ups and tokens a Mind can still spend. Expect scheduled cycles to keep starting while a Mind is inside its overdraft, stop near the limit, and resume after a top-up.</p></details></div></li>
+      <li data-owners="katherine"><input type="checkbox" id="t-free"><div class="body"><strong>A Mind awakened by a user on a plan with free awakening isn't charged</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span></div><details class="more"><summary>More</summary><p>Free awakening is on for free, plus, pro, ultra and internal.</p></details></div></li>
+      <li data-owners="katherine"><input type="checkbox" id="t-go"><div class="body"><strong>Pick the day</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span></div></div></li>
+    </ol>
+  </section>
+
+  <section data-short="Wallet prep">
+    <h3>Cognition wallet <small>CSE-1558, before switching a species</small></h3>
+    <p class="note">Built and tested Nov 30 on two of our species. No Animoca species switched yet (Dec 2).</p>
+    <details class="more note-more"><summary>What changes for a Mind</summary><p>Every Mind gets a new cognition wallet, and only that wallet pays for thinking. Its existing wallet becomes its spending wallet: it keeps its address and balance, and nothing new can sign from it. Tested Nov 30 on two of our own species: a new Mind got its cognition wallet first, with the launch credit in it, and a credit buy was signed by that wallet; an existing Mind was switched and kept its credits. The partner API's Mind details carry <code>cognitionWalletAddress</code> (live), the website API's <code>cognitionWallet</code> and the Studio's two-wallet view are merged, with their deployed content unverified. The balance webhook's <code>walletAddress</code> is the cognition wallet once a Mind is switched; its <code>wallets</code> list stays the spending wallets.</p></details>
+    <ol class="steps">
+      <li data-owners="artem"><input type="checkbox" id="c-artem"><div class="body"><strong>Artem's two fixes, deployed</strong><div class="chips"><span class="av av-artem" title="Artem">A</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1561" target="_blank" rel="noopener">CSE-1561</a><span class="chip warn">open</span></div><details class="more"><summary>More</summary><p><code>WALLET_Create</code> returns the cognition address once a Mind is switched, not its frozen spending address. That fix isn't in yet (Dec 1). The second fix, a signing check on the Solana path, is merged. Both have to be deployed everywhere before any switch, and the deployed build hasn't been verified yet.</p></details></div></li>
+            <li data-owners="katherine" data-gate="1"><input type="checkbox" id="c-pick"><div class="body"><strong>Name the first Animoca species</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1558" target="_blank" rel="noopener">CSE-1558</a></div><details class="more"><summary>More</summary><p>Turning the setting on converts the species' Minds that already have a spending wallet automatically, one at a time, so a large species stays mixed for a substantial period, and each Mind's top-ups follow its own switch. There's no one-Mind switch for existing Minds yet. At a Mind's switch, a positive credit balance carries over and a negative one is cleared once. Tokens don't move: what's still in a Mind's wallet stays in its spending wallet, frozen, with no conversion (decided Dec 1).</p></details></div></li>
+    </ol>
+  </section>
+
+  </div>
+
+  <div class="part" id="golive" data-part="go">
+    <div class="part-head"><h2>Go-live</h2><span data-part-count="go"></span></div>
+    <p class="note">Only after the test passes and the day is picked. Before switching a species to cognition wallets, give its Minds a credit bridge: launching subscriptions first is the simplest way, since a plan's overdraft keeps a Mind thinking across its switch while it lasts.</p>
+
+  <section data-short="Launch day">
+    <h3>Subscriptions launch day</h3>
+    <ol class="steps">
+      <li data-owners="brian" data-gate="1"><input type="checkbox" id="l-plans"><div class="body"><strong>Check every user is on a plan with an overdraft</strong><div class="chips"><span class="av av-brian" title="Brian">B</span><span class="chip gate">go / no-go</span></div><details class="more"><summary>More</summary><p>Re-run the plan coverage count. Don't switch launch credits off while it's far from complete.</p></details></div></li>
+      <li data-owners="randy"><input type="checkbox" id="l-snapshot"><div class="body"><strong>Snapshot the launch amounts (CSE-1593)</strong><div class="chips"><span class="av av-randy" title="Randy">R</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1593" target="_blank" rel="noopener">CSE-1593</a></div><details class="more"><summary>More</summary><p>Taken right before the UPDATE, and it's the rollback. Amounts can change before then.</p></details></div></li>
+      <li data-owners="randy"><input type="checkbox" id="l-off9"><div class="body"><strong>Launch credits off on all nine species (CSE-1593)</strong><div class="chips"><span class="av av-randy" title="Randy">R</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1593" target="_blank" rel="noopener">CSE-1593</a></div><details class="more"><summary>More</summary><p>Every Animoca species except cadet. Take the snapshot first.</p></details></div></li>
+      <li data-owners="randy katherine"><input type="checkbox" id="l-links2"><div class="body"><strong>cadet's purchase links go to Animoca's own page</strong><div class="chips"><span class="av av-randy" title="Randy">R</span><span class="av av-katherine" title="Katherine">K</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1590" target="_blank" rel="noopener">CSE-1590</a></div><details class="more"><summary>More</summary><p>moca and three other species already send buyers to Animoca's top-up page; cadet still uses our <code>/purchase</code> page on the old Stripe account. CSE-1590 gives cadet the same once Katherine confirms the page. Don't clear the species' Stripe account: the per-Mind subscriptions renew through it until they're cancelled.</p></details></div></li>
+      <li data-owners="brian"><input type="checkbox" id="l-check-credits"><div class="body"><strong>An hour later: no launch transfers since the switch, and real credits still shown</strong><div class="chips"><span class="av av-brian" title="Brian">B</span></div><details class="more"><summary>More</summary><p>CSE-1593's check query expects a count of 0. Then re-run CSE-1550's last query with a Mind without a wallet that has a known nonzero credit: it should still show that exact credit, not 0.</p></details></div></li>
+            <li data-owners="brian"><input type="checkbox" id="l-health"><div class="body"><strong>Watch platform health for the day</strong><div class="chips"><span class="av av-brian" title="Brian">B</span></div><details class="more"><summary>More</summary><p>Balance indexer within a few minutes of the chain head. No top-up transfer unsent after 10 minutes; one sent but not yet counted after 30 minutes is checked on chain and in the wallet balance. Cycles: average start delay about 0–3s for cadence and 7–34s for messages (Nov 19 and Nov 30).</p></details></div></li>
+    </ol>
+  </section>
+
+  <section data-short="Wallet switch">
+    <h3>Cognition wallet switch <small>per species, once Katherine agrees</small></h3>
+    <ol class="steps">
+      <li data-owners="brian" data-gate="1"><input type="checkbox" id="c-bridge"><div class="body"><strong>No unplanned stop at the switch: the preflight lists are cleared or accepted</strong><div class="chips"><span class="av av-brian" title="Brian">B</span><span class="chip gate">go / no-go</span></div><details class="more"><summary>More</summary><p>At its switch a Mind keeps its credit (debt is cleared to 0, credit is kept), but tokens in its old wallet and transfers pending to it stop counting, and its cognition wallet starts empty. Most Minds' scheduled cycles then need credit, or credit plus their plan's overdraft, above one cycle (5.95 credits on moca today).</p><p>Brian runs a read-only preflight (Base species with MENTE credits) right before the setting goes on, and during the rollout. It lists, by Mind, the enabled Minds that pass the gate now but wouldn't after their switch, and those left with less than 25 credits of headroom after one cycle. 25 is a rule of thumb for the time a top-up takes to count, not a guarantee: heavy Minds can burn more than that in an hour. Go when both lists are empty, or once each Mind left on them is fixed (its user put on a plan, or topped up, then checked again) or accepted by Katherine. With accepted Minds, it's a rollout with accepted interruptions. It doesn't cover disabled Minds: before re-enabling one during the rollout, check that Mind on its own, its credit plus its plan's overdraft above one cycle with headroom (its current credit if it has already switched, or its credit with any debt counted as 0 if it hasn't).</p><p>On moca on Dec 2, about 1% of the enabled Minds to switch would stop and about 2% would be thin. None of the Minds on a plan with an overdraft would stop, so putting those users on plans with an overdraft is the way to clear them.</p><p>During the rollout it also counts switched Minds that don't pass the gate. If the ones switched in the last hour keep growing, set the species back to '0' and tell Katherine. That stops the worker fetching new work for the species, but a batch it has already fetched can still finish its switches, and no switch is undone. Keep the sign-up order through the rollout (create the user, set the plan, then awaken). A species with no Minds yet has nothing to switch.</p></details></div></li>
+      <li data-owners="katherine"><input type="checkbox" id="c-topups"><div class="body"><strong>Keep topping up through the Mind-ID call during the rollout</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span></div><details class="more"><summary>More</summary><p>Keep calling <code>POST v1/ui/minds/{mindId}/credits</code> whenever a Mind is low. It pays the Mind's current paying wallet under the same lock as the switch, so a switched Mind's top-up lands in its cognition wallet. Don't pay an address taken from a webhook. A switch isn't its own webhook event: <code>cognition.balance_changed</code> shows the new <code>walletAddress</code> from the Mind's next balance change, and only a Mind with debt gets an event at the switch (<code>sourceType</code> -1559, an increase), so if you react to it, check your consumer handles increases. The credit bridge above, not the webhook, is what avoids a stop.</p></details></div></li>
+      <li data-owners="randy"><input type="checkbox" id="c-on"><div class="body"><strong>Turn the setting on for that species</strong><div class="chips"><span class="av av-randy" title="Randy">R</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1591" target="_blank" rel="noopener">CSE-1591</a></div><details class="more"><summary>More</summary><p>A guarded one-row update: it only applies to a Base species whose setting is still '0'. Before it, Katherine has named the species and Artem's two CSE-1561 fixes are confirmed deployed.</p></details></div></li>
+      <li data-owners="brian"><input type="checkbox" id="c-progress"><div class="body"><strong>After an hour, then until it's clear: progress and a buy and swap review</strong><div class="chips"><span class="av av-brian" title="Brian">B</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1591" target="_blank" rel="noopener">CSE-1591</a></div><details class="more"><summary>More</summary><p>The ticket's census counts the species' Minds by wallet state. The rollout is done when Minds with a spending wallet have nothing left to switch or repair (<code>toSwitch</code> and <code>noSpending</code> are 0); Minds with no wallet yet are deferred until their first <code>WALLET_Create</code>. Then record the buy and swap review on the ticket: no calls yet means pending, and any unclassified group gets inspected.</p></details></div></li>
+    </ol>
+  </section>
+
+  </div>
+
+  <section>
+    <h3>Known risks going in <small>open</small></h3>
+    <p class="note">None gates the launch; each can cost a user credits or reach support.</p>
+    <ul class="risks" id="risks">
+      <li class="crit" data-owners="brian"><strong>Out-of-credit behavior still to confirm</strong><div class="chips"><span class="av av-brian" title="Brian">B</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1578" target="_blank" rel="noopener">CSE-1578</a><span class="chip warn">on standby</span><span class="chip warn">new Nov 30</span></div><details class="more"><summary>More</summary><p>Monitor all usage, including messages, and confirm the agreed out-of-credit behavior with Katherine. Follow up on CSE-1578 before widening access. It's on standby.</p></details></li>
+      <li class="crit" data-owners="brian katherine"><strong>Tokens in a Mind's wallet are frozen when its species switches to cognition wallets</strong><div class="chips"><span class="av av-brian" title="Brian">B</span><span class="av av-katherine" title="Katherine">K</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1558" target="_blank" rel="noopener">CSE-1558</a><span class="chip ok">decided Dec 1</span></div><details class="more"><summary>More</summary><p>The switch carries credits over, not tokens. Any MOCA or MENTE a Mind holds in its wallet on the day stays in its spending wallet, which nothing new can sign from. On moca that includes MOCA Minds keep to swap for credits. Decided Dec 1 (Brian): they stay frozen, with no conversion. Katherine will send a list of humans whose Minds' spending wallets should be unfrozen; nothing supports a per-human unfreeze yet, so that needs a change later. Funding can also end up frozen: the switch waits only for funding to the old wallet that's unsent, or sent in the last 10 minutes and not yet indexed. So a top-up that landed earlier, or an older send that only confirms after the switch, stays in the frozen wallet. After the rollout, reconcile every funding transfer to a switched Mind's spending wallet against its switch time, late arrivals included, and add those Minds to Katherine's list. That list feeds the future unfreeze change; nothing can unfreeze them yet.</p></details></li>
+      <li class="crit"><strong>Top-ups show late when the balance indexer falls behind</strong><div class="chips"><span class="chip warn">new Dec 2</span></div><details class="more"><summary>More</summary><p>A top-up counts as pending credit for 10 minutes after it's sent. After that the platform sees it only through the Mind's wallet balance, which is copied from the balance indexer, so while the indexer is more than 10 minutes behind, a topped-up Mind can look unfunded until it catches up. At 19:52 UTC on Dec 2 the indexer was 9 seconds behind the chain.</p></details></li>
+      <li class="crit"><strong>A partner API outage stops top-ups and plan changes</strong><div class="chips"><span class="chip warn">new Nov 30</span></div><details class="more"><summary>More</summary><p>A partner API outage was observed on Nov 24. Animoca's top-ups and plan changes go through it. Whether it's been made more resilient since hasn't been checked.</p></details></li>
+                        <li><strong>Stripe reporting goes quiet</strong><details class="more"><summary>More</summary><p>After the move, revenue in the Studio, the MCP's <code>get_revenue</code> and <code>GET v1/ui/stripe/invoice-payments</code> only show the old Connect account, so they stop showing new payments. Refunds and disputes on past charges are still handled in the Connect account.</p></details></li>
+      <li><strong>Price drops show as negative credits</strong><details class="more"><summary>More</summary><p>A grant values MOCA at the live price, so slippage stays as debt and is repaid first from the next top-up.</p></details></li>
+          </ul>
+  </section>
+
+  <section>
+    <h3>Rollback</h3>
+    <ol class="steps">
+      <li data-owners="randy"><input type="checkbox" id="r-1"><div class="body"><strong>Launch credits back on</strong><div class="chips"><span class="av av-randy" title="Randy">R</span></div><details class="more"><summary>More</summary><p>Restore the launch amounts from the launch-day snapshot. Keep the CSE-1550 fix.</p></details></div></li>
+      <li data-owners="katherine"><input type="checkbox" id="r-2"><div class="body"><strong>Plan settings</strong><div class="chips"><span class="av av-katherine" title="Katherine">K</span></div><details class="more"><summary>More</summary><p>Overdraft, Mind limit, model and free awakening are per plan, so Animoca changes them in the Studio or through the API. Turning free awakening off affects only future awakenings: ones already made free stay free, and the database change that records them (CSE-1544) stays.</p></details></div></li>
+      <li data-owners="randy"><input type="checkbox" id="r-3"><div class="body"><strong>Cognition wallet: no rollback once a Mind is switched</strong><div class="chips"><span class="av av-randy" title="Randy">R</span><a class="chip" href="https://cryptoslam.atlassian.net/browse/CSE-1558" target="_blank" rel="noopener">CSE-1558</a></div><details class="more"><summary>More</summary><p>Turning the setting back off stops the rollout starting new conversions once the worker sees it; work already started can still finish, and switched Minds stay switched. Wallets are never deleted or swept, so fixes go forward.</p></details></div></li>
+    </ol>
+  </section>
+
+  <footer>Ticks are saved in your browser only. Checked against prod, Jira and Stripe on Dec 2.</footer>
+</div>
+
+<script>
+(function () {
+  var PEOPLE = ['brian', 'katherine', 'randy', 'artem'];
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ol.steps input[type=checkbox]'));
+  var steps = boxes.map(function (b) { return b.closest('li'); });
+  var KEY = 'animoca-golive-v1';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+
+  function owners(li) { return (li.getAttribute('data-owners') || '').split(' ').filter(Boolean); }
+  function title(li) { return li.querySelector('.body > strong').textContent; }
+
+  function renderPeople() {
+    var LABEL = { brian: 'Brian', katherine: 'Katherine', randy: 'Randy', artem: 'Artem' };
+    var secs = Array.prototype.slice.call(document.querySelectorAll('.part section[data-short]'));
+    var map = document.getElementById('map');
+    map.style.setProperty('--cols', secs.length);
+    var html = '<div class="mh"></div>';
+    var parts = Array.prototype.slice.call(document.querySelectorAll('.part'));
+    var head = '<div class="mh"></div>';
+    parts.forEach(function (part, i) {
+      var n = part.querySelectorAll('section[data-short]').length;
+      head += '<div class="mp' + (i ? ' split' : '') + '" style="--span:' + n + '">' + part.querySelector('h2').textContent + '</div>';
+    });
+    html = head + '<div class="mh"></div>';
+    var firstGo = document.querySelector('#golive section[data-short]');
+    secs.forEach(function (s) { html += '<div class="mh' + (s === firstGo ? ' split' : '') + '">' + s.getAttribute('data-short') + '</div>'; });
+    PEOPLE.forEach(function (p) {
+      var mine = steps.filter(function (li) { return owners(li).indexOf(p) >= 0; });
+      var open = mine.filter(function (li) { return !li.querySelector('input').checked; }).length;
+      document.querySelector('[data-count="' + p + '"]').textContent = open;
+      html += '<div class="ml"><span class="av av-' + p + '">' + LABEL[p][0] + '</span>' + LABEL[p] + ' <small>' + open + '</small></div>';
+      secs.forEach(function (s) {
+        var cell = '';
+        Array.prototype.forEach.call(s.querySelectorAll('ol.steps > li'), function (li) {
+          if (owners(li).indexOf(p) < 0) return;
+          var cb = li.querySelector('input');
+          var cls = 'dot' + (cb.checked ? ' done' : (li.getAttribute('data-gate') ? ' gate' : ''));
+          cell += '<button type="button" class="' + cls + '" data-go="' + cb.id + '" title="' + title(li).replace(/"/g, '&quot;') + '" aria-label="' + title(li).replace(/"/g, '&quot;') + '"></button>';
+        });
+        html += '<div class="' + (s === firstGo ? 'split' : '') + '">' + cell + '</div>';
+      });
+    });
+    map.innerHTML = html;
+    document.querySelector('[data-count="all"]').textContent = boxes.filter(function (b) { return !b.checked; }).length;
+    document.querySelectorAll('.part').forEach(function (part) {
+      var inPart = part.querySelectorAll('ol.steps input[type=checkbox]');
+      var openN = Array.prototype.filter.call(inPart, function (b) { return !b.checked; }).length;
+      part.querySelector('[data-part-count]').textContent = openN + ' of ' + inPart.length + ' open';
+    });
+  }
+
+  function render() {
+    var done = 0;
+    boxes.forEach(function (b) { b.closest('li').classList.toggle('done', b.checked); if (b.checked) done++; });
+    document.getElementById('count').textContent = done + ' / ' + boxes.length + ' done';
+    document.getElementById('fill').style.width = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+    renderPeople();
+  }
+
+  function applyFilter(f) {
+    if (PEOPLE.indexOf(f) < 0) f = 'all';
+    document.querySelectorAll('.seg button').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === f ? 'true' : 'false');
+    });
+    document.querySelectorAll('ol.steps > li, ul.risks > li').forEach(function (li) {
+      li.hidden = f !== 'all' && owners(li).indexOf(f) < 0;
+    });
+    document.querySelectorAll('section').forEach(function (s) {
+      var items = s.querySelectorAll('ol.steps > li, ul.risks > li');
+      var any = Array.prototype.some.call(items, function (li) { return !li.hidden; });
+      s.hidden = !any;
+    });
+    document.querySelectorAll('.part').forEach(function (part) {
+      part.hidden = !Array.prototype.some.call(part.querySelectorAll('section'), function (s) { return !s.hidden; });
+    });
+  }
+
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      render();
+    });
+  });
+  document.querySelectorAll('.seg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.getAttribute('data-filter');
+      location.hash = f;
+      applyFilter(f);
+    });
+  });
+  document.getElementById('map').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]');
+    if (!b) return;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    applyFilter('all');
+    var li = document.getElementById(b.getAttribute('data-go')).closest('li');
+    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    li.style.outline = '2px solid var(--accent)';
+    setTimeout(function () { li.style.outline = ''; }, 1600);
+  });
+  window.addEventListener('hashchange', function () { applyFilter(location.hash.slice(1)); });
+  render();
+  applyFilter(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
