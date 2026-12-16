@@ -104,9 +104,9 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   <header>
     <div class="eyebrow">Animoca · cognition wallet switch</div>
     <h1>moca's switch to cognition wallets is on hold until every user has a plan</h1>
-    <p class="lede">It was set for 10:00 HKT on Dec 16. The switch now waits until Animoca's plan run finishes; Brian gives the go. The plan in order, then what's still open. Updated Dec 16.</p>
+    <p class="lede">It was set for 10:00 HKT on Dec 16. The switch now waits until every moca user has an account type; Brian gives the go. The plan in order, then what's still open. Updated Dec 16.</p>
     <div class="facts">
-      <div class="fact warn"><b>On hold</b><span>until the plan run finishes</span></div>
+      <div class="fact warn"><b>On hold</b><span>until users have account types</span></div>
                       </div>
   </header>
 
@@ -117,8 +117,8 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
     <div class="phase">
       <h3>Before the switch</h3>
       <ol class="plan" style="--start: 0">
-        <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Put every moca user on a plan</strong> <span class="est">~35 min</span><p>Skip anyone already on a plan: setting one replaces theirs.</p></div><span class="chip open">open</span></li>
-        <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Rerun the preflight: go / no-go</strong> <span class="est">~2 min</span><p>Go when both lists, Minds that would stop and Minds that would run thin, are cleared or Katherine accepts the ones left. Most plans now carry a 150-credit overdraft. Rerun it during the switch too.</p></div><span class="chip gate">go / no-go</span></li>
+        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Put every moca user without an account type on a free one</strong> <span class="est">~1 min</span><p>Animoca asked us to set these in one database run instead of through their API (Dec 16). Users already on an account type, VIP users and banned users are left as they are.</p></div><span class="chip gate">blocks the switch</span></li>
+        <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Rerun the preflight: go / no-go</strong> <span class="est">~2 min</span><p>Go when both lists, Minds that would stop and Minds that would run thin, are cleared or Katherine accepts the ones left. Plans with an overdraft carry 10,000 credits. Rerun it during the switch too.</p></div><span class="chip gate">go / no-go</span></li>
       </ol>
     </div>
 
@@ -145,9 +145,9 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   <section>
     <h2>Still open before go-live</h2>
     <ol class="plan" style="--start: 0">
-      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Every moca user on a plan</strong> <span class="est">~35 min</span><p>The plan run hasn't started; the switch waits for it.</p></div><span class="chip gate">blocks the switch</span></li>
-      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Preflight after Katherine's run</strong> <span class="est">~2 min</span><p>Runs once the plan run is done.</p></div><span class="chip gate">blocks the switch</span></li>
-      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Confirm one plan's overdraft should stay at 10,000 credits</strong> <span class="est">her reply</span><p>Katherine set most plans to 150 credits on Dec 16. One plan is still at 10,000.</p></div><span class="chip open">asked</span></li>
+      <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Every moca user on a plan</strong> <span class="est">~1 min</span><p>Randy runs step 1; the switch waits for it.</p></div><span class="chip gate">blocks the switch</span></li>
+      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Preflight after step 1</strong> <span class="est">~2 min</span><p>Runs once step 1 is done.</p></div><span class="chip gate">blocks the switch</span></li>
+      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Overdraft back down after the switch</strong> <span class="est">~5 min</span><p>Plans with an overdraft are at 10,000 credits again (Dec 16). To be lowered once the switch is done.</p></div><span class="chip open">asked</span></li>
       <li><span class="av av-a" title="Artem">A</span><div class="txt"><strong>Artem's OK on the switch script running alongside his worker</strong> <span class="est">his reply</span><p>Asked Dec 15. It's 5 am for him at the switch, so he'll be on later.</p></div><span class="chip open">asked</span></li>
       <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Live check that a switched Mind's old Base wallet refuses new spending</strong> <span class="est">~20 min</span><p>Check that new spending requests from a switched Mind's old Base wallet are refused, for a Mind whose user isn't unfrozen. Wallets on other chains keep working (CSE-1615).</p></div><span class="chip open">not blocking</span></li>
       <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Out-of-credit message per plan</strong> <span class="est">~10 min</span><p>None set; without one, an out-of-credit Mind isn't told what to say.</p></div><span class="chip open">not blocking</span></li>
