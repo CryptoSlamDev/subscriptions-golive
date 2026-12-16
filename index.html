@@ -50,6 +50,7 @@ h1 { font-size: 36px; line-height: 1.1; letter-spacing: -.02em; margin: 0; font-
 .fact b { font: 600 22px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
 .fact span { color: var(--muted); font-size: 13px; }
 .fact.warn b { color: var(--warn); }
+.est { color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
 @media (max-width: 640px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 30px; } }
 h2 { font-size: 22px; margin: 0; font-weight: 600; letter-spacing: -.01em; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
 section { display: grid; gap: 14px; }
@@ -116,27 +117,25 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
     <div class="phase">
       <h3>Before 10:00 HKT</h3>
       <ol class="plan" style="--start: 0">
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Install: only the Base wallet freezes</strong><p>Without it, the switch would also freeze Minds' wallets on other chains (Solana, Ethereum...). With it, only the existing Base wallet that paid for thinking freezes. Installed by Randy on Dec 15 (CSE-1615).</p></div><span class="chip ok">done Dec 15</span></li>
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Unlock spending wallets for users who unlocked a wallet tool</strong><p>Katherine's ask: users who already unlocked a wallet tool keep their old Base wallet usable, on all the Minds they steward. Randy ran it on Dec 15 (CSE-1616) and it checked out.</p></div><span class="chip ok">done Dec 15</span></li>
-        <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Put every moca user on a plan</strong><p>One call per user, about 10 a second. Skip anyone already on a plan: setting one replaces theirs.</p></div><span class="chip open">open</span></li>
-        <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Rerun the preflight: go / no-go</strong><p>Go when both lists, Minds that would stop and Minds that would run thin, are cleared or Katherine accepts the ones left. Plans carry a 10,000-credit overdraft, which should clear most of them. Rerun it during the switch too.</p></div><span class="chip gate">go / no-go</span></li>
+        <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Put every moca user on a plan</strong> <span class="est">~1.5 h</span><p>Skip anyone already on a plan: setting one replaces theirs.</p></div><span class="chip open">open</span></li>
+        <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Rerun the preflight: go / no-go</strong> <span class="est">~2 min</span><p>Go when both lists, Minds that would stop and Minds that would run thin, are cleared or Katherine accepts the ones left. Plans carry a 10,000-credit overdraft, which should clear most of them. Rerun it during the switch too.</p></div><span class="chip gate">go / no-go</span></li>
       </ol>
     </div>
 
     <div class="phase">
       <h3>10:00 HKT (02:00 UTC)</h3>
-      <ol class="plan" style="--start: 4">
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Turn moca's switch on</strong><p>A guarded one-setting change (CSE-1591). Artem's worker then starts switching Minds by itself.</p></div><span class="chip info">CSE-1591</span></li>
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Pilot: switch 1,000 Minds</strong><p>The switch script limited to one batch of 1,000 Minds, then it stops. Brian checks it before the full run.</p></div><span class="chip info">reviewed</span></li>
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>If the pilot looks right, run the rest</strong><p>Same script, one window, in batches of 10,000. Each batch is one transaction of a few seconds by estimate. A payment made during those seconds can land in the old wallet; the unlock flag recovers it.</p></div><span class="chip info">one window</span></li>
-        <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Top up by Mind ID only during the switch</strong><p>The partner API's top-up by Mind ID pays whichever wallet the Mind uses at that moment. Never pay a saved address.</p></div><span class="chip info">during</span></li>
+      <ol class="plan" style="--start: 2">
+        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Turn moca's switch on</strong> <span class="est">~1 min</span><p>A guarded one-setting change (CSE-1591). Artem's worker then starts switching Minds by itself.</p></div><span class="chip info">CSE-1591</span></li>
+        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Pilot: switch 1,000 Minds</strong> <span class="est">~1 min + ~10 min check</span><p>The switch script limited to one batch of 1,000 Minds, then it stops. Brian checks it before the full run.</p></div><span class="chip info">reviewed</span></li>
+        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>If the pilot looks right, run the rest</strong> <span class="est">~5 min (estimate)</span><p>Same script, one window, in batches of 10,000. Each batch is one transaction of a few seconds by estimate. A payment made during those seconds can land in the old wallet; the unlock flag recovers it.</p></div><span class="chip info">one window</span></li>
+        <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Top up by Mind ID only during the switch</strong> <span class="est">while it runs</span><p>The partner API's top-up by Mind ID pays whichever wallet the Mind uses at that moment. Never pay a saved address.</p></div><span class="chip info">during</span></li>
       </ol>
     </div>
 
     <div class="phase">
       <h3>After</h3>
-      <ol class="plan" style="--start: 8">
-        <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Confirm every moca Mind is switched</strong><p>Nothing left to switch, and credit buys and swaps working from the new wallets.</p></div><span class="chip info">CSE-1591</span></li>
+      <ol class="plan" style="--start: 6">
+        <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Confirm every moca Mind is switched</strong> <span class="est">~10 min</span><p>Nothing left to switch, and credit buys and swaps working from the new wallets.</p></div><span class="chip info">CSE-1591</span></li>
       </ol>
     </div>
 
@@ -146,32 +145,17 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   <section>
     <h2>Still open before go-live</h2>
     <ol class="plan" style="--start: 0">
-      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Every moca user on a plan</strong><p>Plan coverage is still incomplete. Katherine will put users on plans before the switch.</p></div><span class="chip gate">blocks the switch</span></li>
-      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Preflight after Katherine's run</strong><p>Runs once the plan run is done.</p></div><span class="chip gate">blocks the switch</span></li>
-      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Overdraft back down to about 300 credits per plan</strong><p>Plans with an overdraft are at 10,000 credits. Brian proposed 300 on Dec 15. Rerun the preflight once it's changed.</p></div><span class="chip open">asked</span></li>
-      <li><span class="av av-a" title="Artem">A</span><div class="txt"><strong>Artem's OK on the switch script running alongside his worker</strong><p>Asked Dec 15. It's 5 am for him at the switch, so he'll be on later.</p></div><span class="chip open">asked</span></li>
-      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Live check that a switched Mind's old Base wallet refuses new spending</strong><p>Check that new spending requests from a switched Mind's old Base wallet are refused, for a Mind whose user isn't unfrozen. Wallets on other chains keep working (CSE-1615).</p></div><span class="chip open">not blocking</span></li>
-      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Out-of-credit message per plan</strong><p>None set; without one, an out-of-credit Mind isn't told what to say.</p></div><span class="chip open">not blocking</span></li>
-      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Launch credits off on moca</strong><p>Animoca can do it through the launch-credits API, or Randy with CSE-1593. Not scheduled.</p></div><span class="chip open">not scheduled</span></li>
-      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Cancel any new old-style subscription</strong><p>Animoca's site still creates them; each is listed for Katherine and cancelled on Brian's go.</p></div><span class="chip open">ongoing</span></li>
+      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Every moca user on a plan</strong> <span class="est">~1.5 h</span><p>Plan coverage is still incomplete. Katherine will put users on plans before the switch.</p></div><span class="chip gate">blocks the switch</span></li>
+      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Preflight after Katherine's run</strong> <span class="est">~2 min</span><p>Runs once the plan run is done.</p></div><span class="chip gate">blocks the switch</span></li>
+      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Overdraft back down to about 300 credits per plan</strong> <span class="est">~5 min</span><p>Plans with an overdraft are at 10,000 credits. Brian proposed 300 on Dec 15. Rerun the preflight once it's changed.</p></div><span class="chip open">asked</span></li>
+      <li><span class="av av-a" title="Artem">A</span><div class="txt"><strong>Artem's OK on the switch script running alongside his worker</strong> <span class="est">his reply</span><p>Asked Dec 15. It's 5 am for him at the switch, so he'll be on later.</p></div><span class="chip open">asked</span></li>
+      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Live check that a switched Mind's old Base wallet refuses new spending</strong> <span class="est">~20 min</span><p>Check that new spending requests from a switched Mind's old Base wallet are refused, for a Mind whose user isn't unfrozen. Wallets on other chains keep working (CSE-1615).</p></div><span class="chip open">not blocking</span></li>
+      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Out-of-credit message per plan</strong> <span class="est">~10 min</span><p>None set; without one, an out-of-credit Mind isn't told what to say.</p></div><span class="chip open">not blocking</span></li>
+      <li><span class="av av-k" title="Katherine">K</span><div class="txt"><strong>Launch credits off on moca</strong> <span class="est">~2 min</span><p>Animoca can do it through the launch-credits API, or Randy with CSE-1593. Not scheduled.</p></div><span class="chip open">not scheduled</span></li>
+      <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Cancel any new old-style subscription</strong> <span class="est">~5 min per check</span><p>Animoca's site still creates them; each is listed for Katherine and cancelled on Brian's go.</p></div><span class="chip open">ongoing</span></li>
     </ol>
   </section>
 
-  <details>
-    <summary>Done</summary>
-    <ul>
-      <li>Cognition wallets made ahead for moca (Dec 14) and awsf, companion and tcg (Dec 15). None turned on.</li>
-      <li>Two test species switched on wallets made ahead (Dec 14 and Dec 15), each within a fraction of a second, debts cleared.</li>
-      <li>Every plan but one has free awakening and an overdraft (see Still open).</li>
-      <li>Spending wallets can be unfrozen per human (CSE-1614, live Dec 15).</li>
-      <li>Spending wallets unlocked for users who already had a wallet tool (CSE-1616, Dec 15).</li>
-      <li>The old per-Mind subscriptions were cancelled, Katherine's choice (Dec 15).</li>
-      <li>Set-based switch script reviewed and approved (Dec 15).</li>
-      <li>Switch time agreed: 10:00 HKT, Dec 16.</li>
-      <li>Only the old Base wallet freezes; other chains keep working (CSE-1615, installed Dec 15).</li>
-      <li>A deposit into a pre-made cognition wallet and a credit buy from it work (tested Dec 15).</li>
-    </ul>
-  </details>
 
   <details>
     <summary>Known risks</summary>
