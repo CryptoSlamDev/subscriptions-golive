@@ -104,7 +104,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   <header>
     <div class="eyebrow">Animoca · cognition wallet switch</div>
     <h1>moca's switch to cognition wallets is waiting on a time slot</h1>
-    <p class="lede">Eligible moca users without a plan were put on a free plan, and the overdraft hold is live (Dec 16): the free plan has an overdraft again, and Minds that had stopped stay asleep until they think again. Once the hold update (step 4) is in, debt clears leave holds in place; normal use can release them. The switch waits for the slot Animoca confirms; Brian gives the go. The switchover takes about 20–25 minutes plus monitoring. Updated Dec 16.</p>
+    <p class="lede">Eligible moca users without a plan were put on a free plan, and the overdraft hold is live (Dec 16): the free plan has an overdraft again, and Minds that had stopped stay asleep until they think again. The hold update is in (Dec 17), so debt clears leave holds in place; normal use can release them. The switch waits for the slot Animoca confirms; Brian gives the go. The switchover takes about 20–25 minutes plus monitoring. Updated Dec 17.</p>
     <div class="facts">
       <div class="fact warn"><b>Waiting</b><span>for Animoca to confirm the slot</span></div>
     </div>
@@ -120,14 +120,13 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
         <li><span class="av av-k" title="Animoca">K</span><div class="txt"><strong>Confirm the time slot</strong> <span class="est">their reply</span><p>From the slots shared; Animoca to say which suits them.</p></div><span class="chip gate">blocks the switch</span></li>
         <li><span class="av av-k" title="Animoca">K</span><div class="txt"><strong>Account types and prepaid credits for internal, VIP, Builder and Partner users</strong> <span class="est">their timing</span><p>A plan change alone doesn't release a held Mind. Funding can let it think, and its hold releases once a cycle actually starts. 10–15 account-type updates a second is the proposed rate (not load-tested).</p></div><span class="chip gate">blocks the switch</span></li>
         <li><span class="av av-k" title="Animoca">K</span><div class="txt"><strong>Front-end and back-end updates deployed</strong> <span class="est">their timing</span><p>Including blocking Builder CLI and API access for free tiers.</p></div><span class="chip gate">blocks the switch</span></li>
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Hold release that the switch can't trigger</strong> <span class="est">~1 min</span><p>CSE-1617 step E: a hold lifts only when the Mind actually thinks again; debt clears leave holds in place.</p></div><span class="chip gate">blocks the switch</span></li>
       </ol>
     </div>
 
     <div class="phase">
       <h3>The switch (in the slot, on Brian's go; about 10–15 min)</h3>
-      <ol class="plan" style="--start: 4">
-        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Launch credits off on moca</strong> <span class="est">~2 min + a check an hour later</span><p>At the start of the slot. Randy turns them off (CSE-1593). Minds that already got them keep them.</p></div><span class="chip info">CSE-1593</span></li>
+      <ol class="plan" style="--start: 3">
+        <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Launch credits off on moca</strong> <span class="est">~2 min + a check an hour later</span><p>At the start of the slot. Randy turns them off (CSE-1593). Minds that already got them keep them. To undo, Randy puts back the saved amounts.</p></div><span class="chip info">CSE-1593</span></li>
         <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Turn moca's switch on</strong> <span class="est">~1 min</span><p>A guarded one-setting change (CSE-1591). Artem's worker then starts switching Minds by itself.</p></div><span class="chip info">CSE-1591</span></li>
         <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>Pilot: switch 1,000 Minds</strong> <span class="est">~1 min + ~2 min check</span><p>The switch script limited to one batch of 1,000 Minds, then it stops. Randy checks its output; it is confirmed in parallel.</p></div><span class="chip info">reviewed</span></li>
         <li><span class="av av-r" title="Randy">R</span><div class="txt"><strong>If the pilot looks right, run the rest</strong> <span class="est">~5 min (estimate)</span><p>Same script, one window, in batches of 4,000. Each batch is one transaction of a few seconds by estimate. A payment made during those seconds can land in the old wallet; the unlock flag recovers it.</p></div><span class="chip info">one window</span></li>
@@ -137,10 +136,10 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 
     <div class="phase">
       <h3>After</h3>
-      <ol class="plan" style="--start: 9">
+      <ol class="plan" style="--start: 8">
         <li><span class="av av-b" title="Brian">B</span><div class="txt"><strong>Confirm every moca Mind is switched</strong> <span class="est">~10 min</span><p>Nothing left to switch, and credit buys and swaps working from the new wallets.</p></div><span class="chip info">CSE-1591</span></li>
         <li><span class="av av-k" title="Animoca">K</span><div class="txt"><strong>Fund from the notifications as usual; ignore debt-clear ones</strong> <span class="est">while it runs</span><p>The switch sends a debt-clear notification for each Mind whose debt it clears; those need no funding.</p></div><span class="chip info">after</span></li>
-        <li><span class="av av-k" title="Animoca">K</span><div class="txt"><strong>Go-ahead for awsf and companion (tcg reviewed separately)</strong> <span class="est">~15 min each</span><p>Each one the same: steps 6 to 8 with that species. edu and cadet are excluded.</p></div><span class="chip open">later</span></li>
+        <li><span class="av av-k" title="Animoca">K</span><div class="txt"><strong>Go-ahead for awsf and companion (tcg reviewed separately)</strong> <span class="est">~15 min each</span><p>Each one the same: steps 5 to 7 with that species. edu and cadet are excluded.</p></div><span class="chip open">later</span></li>
       </ol>
     </div>
 
@@ -161,7 +160,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   <details>
     <summary>Known risks</summary>
     <ul>
-      <li>The hold update must be in place before each Animoca species switch. Otherwise held Minds can wake.</li>
+      <li>Minds that hit their overdraft limit after the hold update aren't held; the switch gives them a fresh overdraft (accepted).</li>
       <li>The switch's debt-clear notifications can delay other balance notifications for a while after it.</li>
       <li>Out-of-credit behaviour: confirm what's agreed with Katherine; follow-up in CSE-1578.</li>
       <li>Tokens left in a Mind's old Base wallet are frozen at its switch; its wallets on other chains keep working (CSE-1615). Frozen tokens can be released per user (CSE-1614).</li>
@@ -171,7 +170,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
     </ul>
   </details>
 
-  <footer>Updated Dec 16. A trimmed copy of the internal checklist.</footer>
+  <footer>Updated Dec 17. A trimmed copy of the internal checklist.</footer>
 </div>
 </body>
 </html>
